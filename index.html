@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#100b20">
+<title>TheWeekend FC SCOUT | Global Football Intelligence</title>
+<style>
+:root{--bg:#0c0915;--panel:#171225;--panel2:#211a32;--purple:#9565ff;--light:#c7adff;--text:#f5f1ff;--muted:#a69db8;--line:#302644;--green:#51d6a0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{width:245px;background:#100c1c;border-right:1px solid var(--line);padding:24px 15px;position:fixed;inset:0 auto 0 0;overflow:auto}
+.brand{font-size:20px;font-weight:900;letter-spacing:1px;padding:8px 10px}
+.brand span{color:var(--purple)}
+.tagline{font-size:10px;color:var(--muted);letter-spacing:2px;padding:0 10px 25px}
+.navlabel{font-size:10px;color:#80758f;padding:14px 10px 7px;letter-spacing:1.5px}
+.nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#b9b0c9;padding:12px;border-radius:9px;text-align:left;margin:2px 0}
+.nav button:hover,.nav button.active{background:#29203c;color:white}
+.nav button.active{border-left:3px solid var(--purple)}
+.main{margin-left:245px;width:calc(100% - 245px);padding:25px 32px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:28px}
+.topbar h2{font-size:18px;margin:0}
+.top-actions{display:flex;align-items:center;gap:10px}
+.pill{font-size:10px;border:1px solid #59447e;color:#d4c2ff;padding:7px 10px;border-radius:20px}
+.avatar{width:35px;height:35px;border-radius:50%;background:#39265c;display:grid;place-items:center;font-weight:bold}
+.page{display:none}.page.active{display:block}
+.eyebrow{color:var(--light);font-size:11px;letter-spacing:2px;font-weight:bold}
+h1{font-size:30px;margin:9px 0}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
+.hero{background:linear-gradient(115deg,#261744,#171126 65%,#342054);border:1px solid #463264;border-radius:17px;padding:28px;margin-bottom:22px}
+.hero h1{max-width:620px}
+.hero p{color:#c0b4d3;max-width:650px;line-height:1.7;font-size:13px}
+.btn{border:0;border-radius:8px;background:var(--purple);color:white;padding:11px 16px;font-weight:700}
+.btn.secondary{background:#302442;border:1px solid #59447e}
+.btn.small{padding:8px 11px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:18px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}
+.statname{font-size:11px;color:var(--muted)}
+.statnum{font-size:27px;font-weight:800;margin:10px 0 4px}
+.statnote{font-size:10px;color:#968ba9}
+.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:25px 0 13px;gap:10px}
+.sectionhead h3{font-size:16px;margin:0}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:15px}
+.rowitem{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}
+.rowitem:last-child{border:0}
+.muted{color:var(--muted);font-size:11px}
+.status{font-size:10px;color:var(--green);background:#16372e;padding:5px 8px;border-radius:20px}
+.demo{font-size:10px;color:#d4b76e;background:#392f1a;border:1px solid #66512a;border-radius:20px;padding:5px 8px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:480px;font-size:12px}
+th,td{text-align:left;padding:13px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-size:10px;font-weight:600}
+input,select{background:#100d19;border:1px solid var(--line);color:white;border-radius:8px;padding:11px;width:100%;outline:none}
+input:focus,select:focus{border-color:var(--purple)}
+.filters{display:flex;gap:10px;margin:15px 0}
+.filters>*{max-width:280px}
+.playername{font-weight:bold}
+.score{font-size:23px;font-weight:900}
+.scorebox{display:flex;justify-content:center;align-items:center;gap:18px;padding:16px}
+.rating{font-size:20px;font-weight:900;color:#c5a7ff}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
+.field{margin-bottom:12px}
+.notice{padding:12px;border:1px solid #59447e;background:#211832;color:#d5c7ee;border-radius:9px;font-size:11px;line-height:1.6;margin:12px 0}
+.footer{color:#746b80;font-size:10px;text-align:center;padding:30px 0}
+.mobilebar{display:none}
+@media(max-width:850px){.sidebar{width:205px}.main{margin-left:205px;width:calc(100% - 205px);padding:20px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
+@media(max-width:600px){.sidebar{display:none}.main{margin:0;width:100%;padding:17px 14px 85px}.topbar{margin-bottom:20px}.hero{padding:20px}.hero h1{font-size:25px}.stats{gap:9px}.card{padding:13px}.statnum{font-size:23px}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#130e20;border-top:1px solid var(--line);justify-content:space-around;padding:9px 3px;z-index:5}.mobilebar button{background:none;border:0;color:#bcb1cd;font-size:10px;display:grid;gap:4px;justify-items:center}.mobilebar button.active{color:#c5a7ff}.filters{flex-direction:column}.filters>*{max-width:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+<div class="brand">THEWEEKEND <span>FC</span></div>
+<div class="tagline">GLOBAL FOOTBALL INTELLIGENCE</div>
+<div class="nav">
+<div class="navlabel">PLATFORM</div>
+<button class="active" data-page="dashboard">▦ Overview</button>
+<button data-page="matches">◉ Live Match Centre</button>
+<button data-page="players">♙ Players</button>
+<button data-page="clubs">♜ Clubs & Teams</button>
+<button data-page="tournaments">🏆 Tournaments</button>
+<div class="navlabel">INTELLIGENCE</div>
+<button data-page="ratings">✦ AI Intelligence</button>
+<button data-page="scouting">◎ Scouting Network</button>
+<button data-page="reports">▤ AI Reports</button>
+<div class="navlabel">COMMUNITY</div>
+<button data-page="legacy">◈ Legacy Archive</button>
+<button data-page="community">♡ Community</button>
+<button data-page="settings">⚙ Settings</button>
+</div>
+</aside>
+
+<main class="main">
+<header class="topbar">
+<h2 id="pageTitle">Global Dashboard</h2>
+<div class="top-actions"><span class="pill">V2 FOUNDATION</span><div class="avatar">FC</div></div>
+</header>
+
+<section class="page active" id="dashboard">
+<div class="hero">
+<div class="eyebrow">GLOBAL FOOTBALL TALENT INTELLIGENCE</div>
+<h1>Every player deserves to be seen. Every achievement deserves to be remembered.</h1>
+<p>TheWeekend FC SCOUT connects players, clubs, tournaments and scouting networks through trusted football records and transparent performance intelligence.</p>
+<button class="btn" onclick="showPage('players')">Explore players →</button>
+</div>
+<div class="notice">DEMO ENVIRONMENT — The figures and records below are illustrative sample data. They are not live registrations, verified match results or official player ratings.</div>
+<div class="stats">
+<div class="card"><div class="statname">Registered players</div><div class="statnum">22</div><div class="statnote">Illustrative demo records</div></div>
+<div class="card"><div class="statname">Active tournaments</div><div class="statnum">4</div><div class="statnote">Sample competitions</div></div>
+<div class="card"><div class="statname">Match records</div><div class="statnum">10</div><div class="statnote">Demo match data</div></div>
+<div class="card"><div class="statname">Reports awaiting review</div><div class="statnum">3</div><div class="statnote">Illustrative reports</div></div>
+</div>
+<div class="grid2">
+<div class="card"><div class="sectionhead"><h3>Recent match activity</h3><button class="btn small secondary" onclick="showPage('matches')">View centre</button></div>
+<div class="rowitem"><div><b>Mbere United</b><div class="muted">vs Western Stars · Demo fixture</div></div><b>2 – 1</b></div>
+<div class="rowitem"><div><b>City Academy</b><div class="muted">vs Rising FC · Demo fixture</div></div><b>0 – 0</b></div>
+<div class="rowitem"><div><b>Young Lions</b><div class="muted">vs United Academy · Demo fixture</div></div><b>3 – 2</b></div>
+</div>
+<div class="card"><div class="sectionhead"><h3>Platform principles</h3></div>
+<div class="rowitem">Fair player visibility <span class="status">CORE</span></div>
+<div class="rowitem">Human-verified records <span class="status">CORE</span></div>
+<div class="rowitem">Transparent ratings <span class="status">CORE</span></div>
+<div class="rowitem">Preserved football history <span class="status">CORE</span></div>
+</div>
+</div>
+</section>
+
+<section class="page" id="players">
+<div class="eyebrow">GLOBAL PLAYER DIRECTORY</div><h1>Players</h1><p class="subtitle">Discover football talent and explore player profiles. Sample profiles are not verified identities.</p>
+<div class="filters"><input id="playerSearch" placeholder="Search player or position..." oninput="filterPlayers()"><select id="positionFilter" onchange="filterPlayers()"><option value="">All positions</option><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option></select></div>
+<div class="card tablewrap"><table><thead><tr><th>PLAYER</th><th>POSITION</th><th>COUNTRY</th><th>STATUS</th></tr></thead><tbody id="playerRows">
+<tr data-search="daniel kamati forward"><td class="playername">Daniel Kamati</td><td>Forward</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
+<tr data-search="joseph ndala midfielder"><td class="playername">Joseph Ndala</td><td>Midfielder</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
+<tr data-search="peter shilongo defender"><td class="playername">Peter Shilongo</td><td>Defender</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
+<tr data-search="michael amutenya goalkeeper"><td class="playername">Michael Amutenya</td><td>Goalkeeper</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
+</tbody></table></div>
+</section>
+
+<section class="page" id="matches">
+<div class="eyebrow">MATCH PERFORMANCE TRACKING</div><h1>Live Match Centre</h1><p class="subtitle">Follow recorded fixtures and match-performance information.</p>
+<div class="notice">These are sample fixtures, not live match feeds. Official results require authorised human verification.</div>
+<div class="card">
+<div class="rowitem"><div><b>Mbere United</b><div class="muted">Demo League · Sample fixture</div></div><div class="score">2 – 1</div><div><b>Western Stars</b><div class="muted">Final · Demo</div></div></div>
+<div class="rowitem"><div><b>City Academy</b><div class="muted">Youth Cup · Sample fixture</div></div><div class="score">0 – 0</div><div><b>Rising FC</b><div class="muted">Recorded · Demo</div></div></div>
+</div>
+</section>
+
+<section class="page" id="clubs">
+<div class="eyebrow">FOOTBALL ORGANISATIONS</div><h1>Clubs & Teams</h1><p class="subtitle">A future directory for clubs, academies and teams.</p>
+<div class="card"><div class="rowitem"><b>Mbere United FC</b><span class="demo">Sample club</span></div><div class="rowitem"><b>Western Stars Academy</b><span class="demo">Sample club</span></div><div class="rowitem"><b>City Youth Academy</b><span class="demo">Sample club</span></div></div>
+</section>
+
+<section class="page" id="tournaments">
+<div class="eyebrow">COMPETITION TRACKING</div><h1>Tournaments</h1><p class="subtitle">Record competitions, participating teams, fixtures and verified outcomes.</p>
+<div class="card"><div class="rowitem"><div><b>Namibia Youth Challenge</b><div class="muted">Youth competition · Sample</div></div><span class="demo">Demo</span></div><div class="rowitem"><div><b>Regional Football Cup</b><div class="muted">Regional competition · Sample</div></div><span class="demo">Demo</span></div><div class="rowitem"><div><b>Future Stars Tournament</b><div class="muted">Academy competition · Sample</div></div><span class="demo">Demo</span></div></div>
+</section>
+
+<section class="page" id="ratings">
+<div class="eyebrow">TRANSPARENT PERFORMANCE MODEL</div><h1>AI Intelligence</h1><p class="subtitle">An illustrative performance calculator. It is not a trained AI model or an official scouting decision.</p>
+<div class="card">
+<div class="formgrid">
+<div class="field"><label>Player position</label><select id="ratingPosition"><option>Forward</option><option>Midfielder</option><option>Defender</option><option>Goalkeeper</option></select></div>
+<div class="field"><label>Match impact (0–10)</label><input id="impact" type="number" min="0" max="10" value="7"></div>
+<div class="field"><label>Technical performance (0–10)</label><input id="technical" type="number" min="0" max="10" value="7"></div>
+<div class="field"><label>Team contribution (0–10)</label><input id="contribution" type="number" min="0" max="10" value="7"></div>
+</div>
+<button class="btn" onclick="calculateRating()">Calculate demo rating</button>
+<div class="notice" id="ratingResult">Enter performance observations to calculate an illustrative score.</div>
+<p class="muted">This simple equal-weight calculator does not verify statistics, observe video or assess a player's full ability. Human review is required before any rating can become official.</p>
+</div>
+</section>
+
+<section class="page" id="scouting">
+<div class="eyebrow">TALENT DISCOVERY</div><h1>Scouting Network</h1><p class="subtitle">A future network connecting clubs, scouts, coaches and players.</p>
+<div class="card"><h3>Scouting workflow</h3><div class="rowitem">1. Player registration and consent</div><div class="rowitem">2. Verified tournament participation</div><div class="rowitem">3. Match-performance observations</div><div class="rowitem">4. Scout assessment and human review</div><div class="rowitem">5. Player visibility and opportunity</div></div>
+</section>
+
+<section class="page" id="reports">
+<div class="eyebrow">PERFORMANCE DOCUMENTATION</div><h1>AI Reports</h1><p class="subtitle">Reports will distinguish observations, recorded statistics and verified conclusions.</p>
+<div class="card"><div class="rowitem"><div><b>Player performance summary</b><div class="muted">Illustrative report template</div></div><span class="demo">Demo</span></div><div class="rowitem"><div><b>Tournament performance report</b><div class="muted">Illustrative report template</div></div><span class="demo">Demo</span></div><div class="rowitem"><div><b>Team performance report</b><div class="muted">Illustrative report template</div></div><span class="demo">Demo</span></div></div>
+</section>
+
+<section class="page" id="legacy">
+<div class="eyebrow">PRESERVING FOOTBALL HISTORY</div><h1>Legacy Archive</h1><p class="subtitle">A permanent record of players, teams, tournaments and football achievements.</p>
+<div class="hero"><h1>No player forgotten. No achievement erased.</h1><p>The archive is designed to preserve sporting histories across generations. Corrections and status changes must be authorised and recorded, not silently erased.</p></div>
+<div class="card"><h3>Future archive records</h3><div class="rowitem">Player career histories</div><div class="rowitem">Tournament champions and results</div><div class="rowitem">Club and team histories</div><div class="rowitem">Awards and achievements</div></div>
+</section>
+
+<section class="page" id="community">
+<div class="eyebrow">GLOBAL FOOTBALL COMMUNITY</div><h1>Community</h1><p class="subtitle">A place for football stories, achievements and positive support.</p>
+<div class="card"><h3>Our community promise</h3><p class="subtitle">Respect players. Celebrate achievement. Support grassroots football. Protect young people. Keep performance ratings independent of popularity.</p><span class="status">COMMUNITY PRINCIPLES</span></div>
+</section>
+
+<section class="page" id="settings">
+<div class="eyebrow">PLATFORM CONFIGURATION</div><h1>Settings</h1><p class="subtitle">V2 foundation status and future configuration.</p>
+<div class="card"><div class="rowitem">Platform <b>TheWeekend FC SCOUT V2</b></div><div class="rowitem">Official domain <b>theweekendfc.com</b></div><div class="rowitem">Hosting target <b>Cloudflare Pages</b></div><div class="rowitem">Database connection <span class="demo">Not connected</span></div><div class="rowitem">User authentication <span class="demo">Not enabled</span></div><div class="rowitem">Demo data <span class="demo">Active</span></div></div>
+<div class="notice">Security: This prototype has no real user accounts, database connection or access controls. Do not enter private player information or passwords.</div>
+</section>
+
+<div class="footer">THEWEEKEND FC SCOUT · GLOBAL FOOTBALL INTELLIGENCE<br>Register your name. Play your game. Preserve your history.</div>
+</main>
+</div>
+
+<nav class="mobilebar">
+<button class="active" data-page="dashboard">▦<span>Home</span></button>
+<button data-page="players">♙<span>Players</span></button>
+<button data-page="matches">◉<span>Matches</span></button>
+<button data-page="tournaments">🏆<span>Events</span></button>
+<button data-page="legacy">◈<span>Legacy</span></button>
+</nav>
+
+<script>
+const titles={dashboard:"Global Dashboard",players:"Player Directory",matches:"Live Match Centre",clubs:"Clubs & Teams",tournaments:"Tournaments",ratings:"AI Intelligence",scouting:"Scouting Network",reports:"AI Reports",legacy:"Legacy Archive",community:"Community",settings:"Settings"};
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
+ document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ document.getElementById("pageTitle").textContent=titles[id]||"TheWeekend FC SCOUT";
+ window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function filterPlayers(){
+ const q=document.getElementById("playerSearch").value.toLowerCase();
+ const pos=document.getElementById("positionFilter").value.toLowerCase();
+ document.querySelectorAll("#playerRows tr").forEach(r=>{
+  r.style.display=(r.dataset.search.includes(q)&&(!pos||r.dataset.search.includes(pos)))?"":"none";
+ });
+}
+function calculateRating(){
+ const values=["impact","technical","contribution"].map(id=>Number(document.getElementById(id).value));
+ const result=document.getElementById("ratingResult");
+ if(values.some(v=>!Number.isFinite(v)||v<0||v>10)){
+  result.textContent="Please enter values between 0 and 10.";return;
+ }
+ const score=values.reduce((a,b)=>a+b,0)/3*10;
+ const position=document.getElementById("ratingPosition").value;
+ result.innerHTML="<b>Illustrative score: "+score.toFixed(1)+"/100</b><br>Position: "+position+"<br>Equal-weight calculation from the three entered observations. This is not an official rating.";
+}
+</script>
+</body>
+</html>
