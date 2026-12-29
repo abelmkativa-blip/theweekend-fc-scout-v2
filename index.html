@@ -114,7 +114,7 @@ input:focus,select:focus{border-color:var(--purple)}
 </div>
 <div class="notice">DEMO ENVIRONMENT — The figures and records below are illustrative sample data. They are not live registrations, verified match results or official player ratings.</div>
 <div class="stats">
-<div class="card"><div class="statname">Registered players</div><div class="statnum">22</div><div class="statnote">Illustrative demo records</div></div>
+<div class="card"><div class="statname">Registered players</div><div class="statnum" id="registeredPlayerCount">Loading...</div><div class="statnote" id="registeredPlayerCountNote">Live database registrations</div></div>
 <div class="card"><div class="statname">Active tournaments</div><div class="statnum">4</div><div class="statnote">Sample competitions</div></div>
 <div class="card"><div class="statname">Match records</div><div class="statnum">10</div><div class="statnote">Demo match data</div></div>
 <div class="card"><div class="statname">Reports awaiting review</div><div class="statnum">3</div><div class="statnote">Illustrative reports</div></div>
@@ -147,11 +147,15 @@ input:focus,select:focus{border-color:var(--purple)}
 <div class="notice registration-message" id="registrationMessage" role="status" aria-live="polite"></div>
 </form>
 <div class="filters"><input id="playerSearch" placeholder="Search player or position..." oninput="filterPlayers()"><select id="positionFilter" onchange="filterPlayers()"><option value="">All positions</option><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option></select></div>
-<div class="card tablewrap"><table><thead><tr><th>PLAYER</th><th>POSITION</th><th>COUNTRY</th><th>STATUS</th></tr></thead><tbody id="playerRows">
-<tr data-search="daniel kamati forward"><td class="playername">Daniel Kamati</td><td>Forward</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
-<tr data-search="joseph ndala midfielder"><td class="playername">Joseph Ndala</td><td>Midfielder</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
-<tr data-search="peter shilongo defender"><td class="playername">Peter Shilongo</td><td>Defender</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
-<tr data-search="michael amutenya goalkeeper"><td class="playername">Michael Amutenya</td><td>Goalkeeper</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
+<div class="sectionhead"><h3>Database registrations</h3></div>
+<div class="notice" id="playerDirectoryStatus" role="status" aria-live="polite">Loading registered players from the database...</div>
+<div class="card tablewrap"><table><thead><tr><th>PLAYER</th><th>POSITION</th><th>COUNTRY</th><th>FC SCOUT ID</th><th>STATUS</th></tr></thead><tbody id="registeredPlayerRows"></tbody></table></div>
+<div class="sectionhead"><h3>Demo profiles (not registrations)</h3></div>
+<div class="card tablewrap"><table><thead><tr><th>PLAYER</th><th>POSITION</th><th>COUNTRY</th><th>FC SCOUT ID</th><th>STATUS</th></tr></thead><tbody id="demoPlayerRows">
+<tr data-search="daniel kamati forward namibia" data-position="Forward"><td class="playername">Daniel Kamati</td><td>Forward</td><td>Namibia</td><td>—</td><td><span class="demo">Demo</span></td></tr>
+<tr data-search="joseph ndala midfielder namibia" data-position="Midfielder"><td class="playername">Joseph Ndala</td><td>Midfielder</td><td>Namibia</td><td>—</td><td><span class="demo">Demo</span></td></tr>
+<tr data-search="peter shilongo defender namibia" data-position="Defender"><td class="playername">Peter Shilongo</td><td>Defender</td><td>Namibia</td><td>—</td><td><span class="demo">Demo</span></td></tr>
+<tr data-search="michael amutenya goalkeeper namibia" data-position="Goalkeeper"><td class="playername">Michael Amutenya</td><td>Goalkeeper</td><td>Namibia</td><td>—</td><td><span class="demo">Demo</span></td></tr>
 </tbody></table></div>
 </section>
 
@@ -235,16 +239,75 @@ function showPage(id){
  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  document.getElementById("pageTitle").textContent=titles[id]||"TheWeekend FC SCOUT";
  if(id==="settings")checkDatabaseConnection();
+ if(id==="players"||id==="dashboard")loadRegisteredPlayers();
  window.scrollTo(0,0);
 }
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
 document.getElementById("playerRegistrationForm").addEventListener("submit",registerPlayer);
 function filterPlayers(){
  const q=document.getElementById("playerSearch").value.toLowerCase();
- const pos=document.getElementById("positionFilter").value.toLowerCase();
- document.querySelectorAll("#playerRows tr").forEach(r=>{
-  r.style.display=(r.dataset.search.includes(q)&&(!pos||r.dataset.search.includes(pos)))?"":"none";
+ const pos=document.getElementById("positionFilter").value;
+ document.querySelectorAll("#registeredPlayerRows tr,#demoPlayerRows tr").forEach(r=>{
+  r.style.display=(
+   (r.dataset.search||"").includes(q)&&
+   (!pos||r.dataset.position===pos)
+  )?"":"none";
  });
+}
+function createRegisteredPlayerRow(player){
+ const row=document.createElement("tr");
+ const nameCell=document.createElement("td");
+ nameCell.className="playername";
+ nameCell.textContent=typeof player.full_name==="string"?player.full_name:"";
+ const positionCell=document.createElement("td");
+ positionCell.textContent=player.position||"—";
+ const nationalityCell=document.createElement("td");
+ nationalityCell.textContent=player.nationality||"—";
+ const idCell=document.createElement("td");
+ const registrationId=player.registration_number||player.fc_scout_id||"Not assigned";
+ idCell.textContent=registrationId;
+ const statusCell=document.createElement("td");
+ const registered=document.createElement("span");
+ registered.className="status";
+ registered.textContent="Registered";
+ statusCell.append(registered);
+ row.append(nameCell,positionCell,nationalityCell,idCell,statusCell);
+ row.dataset.position=typeof player.position==="string"?player.position:"";
+ row.dataset.search=[
+  player.full_name,player.position,player.nationality,registrationId
+ ].filter(value=>typeof value==="string").join(" ").toLowerCase();
+ return row;
+}
+async function loadRegisteredPlayers(){
+ const directoryStatus=document.getElementById("playerDirectoryStatus");
+ const count=document.getElementById("registeredPlayerCount");
+ const countNote=document.getElementById("registeredPlayerCountNote");
+ directoryStatus.textContent="Loading registered players from the database...";
+ count.textContent="Loading...";
+ countNote.textContent="Live database registrations";
+ try{
+  const response=await fetch("/api/players");
+  const result=await response.json();
+  if(!response.ok||result.success!==true||!Array.isArray(result.players)){
+   throw new Error(typeof result.message==="string"?result.message:"Unable to retrieve registered players.");
+  }
+  const fragment=document.createDocumentFragment();
+  result.players.forEach(player=>fragment.append(createRegisteredPlayerRow(player)));
+  document.getElementById("registeredPlayerRows").replaceChildren(fragment);
+  const registeredCount=Number.isInteger(result.count)?result.count:result.players.length;
+  count.textContent=String(registeredCount);
+  countNote.textContent="Live database registrations";
+  directoryStatus.textContent=registeredCount
+   ?registeredCount+" registered player"+(registeredCount===1?"":"s")+" loaded from the database."
+   :"No database registrations yet.";
+  filterPlayers();
+  return true;
+ }catch(error){
+  directoryStatus.textContent="Unable to load database registrations. Existing displayed records have been kept.";
+  count.textContent="Unavailable";
+  countNote.textContent="Database count could not be loaded";
+  return false;
+ }
 }
 async function registerPlayer(event){
  event.preventDefault();
@@ -267,36 +330,14 @@ async function registerPlayer(event){
   });
   const result=await response.json();
   const player=result.player;
-  if(!response.ok||result.success!==true||!player||!player.fc_scout_id){
+  if(!response.ok||result.success!==true||!player||!/^\d{6}$/.test(player.registration_number||"")){
    message.textContent=typeof result.message==="string"?result.message:"Player registration failed. Please try again.";
    return;
   }
-
-  const row=document.createElement("tr");
-  const nameCell=document.createElement("td");
-  nameCell.className="playername";
-  nameCell.textContent=player.full_name;
-  const id=document.createElement("span");
-  id.className="muted player-id";
-  id.textContent="FC SCOUT ID: "+player.fc_scout_id;
-  nameCell.append(id);
-  const positionCell=document.createElement("td");
-  positionCell.textContent=player.position||"—";
-  const nationalityCell=document.createElement("td");
-  nationalityCell.textContent=player.nationality||"—";
-  const statusCell=document.createElement("td");
-  const registered=document.createElement("span");
-  registered.className="status";
-  registered.textContent="Registered";
-  statusCell.append(registered);
-  row.append(nameCell,positionCell,nationalityCell,statusCell);
-  row.dataset.search=[player.full_name,player.position].filter(Boolean).join(" ").toLowerCase();
-  document.getElementById("playerRows").prepend(row);
-  document.getElementById("playerSearch").value="";
-  document.getElementById("positionFilter").value="";
-  filterPlayers();
+  const refreshed=await loadRegisteredPlayers();
   form.reset();
-  message.textContent="Player registered successfully. FC SCOUT ID: "+player.fc_scout_id;
+  message.textContent="Player registered successfully. FC SCOUT ID: "+player.registration_number+
+   (refreshed?"":" The database saved the registration, but the directory refresh failed.");
  }catch{
   message.textContent="Unable to register player. Please try again.";
  }finally{
@@ -314,10 +355,12 @@ async function checkDatabaseConnection(){
    status.textContent="Connected";
    status.className="status";
   }else{
-   status.textContent="Not connected";
+   status.textContent="Disconnected";
+   status.className="demo";
   }
  }catch{
   status.textContent="Unavailable";
+  status.className="demo";
  }
 }
 function calculateRating(){
@@ -328,8 +371,17 @@ function calculateRating(){
  }
  const score=values.reduce((a,b)=>a+b,0)/3*10;
  const position=document.getElementById("ratingPosition").value;
- result.innerHTML="<b>Illustrative score: "+score.toFixed(1)+"/100</b><br>Position: "+position+"<br>Equal-weight calculation from the three entered observations. This is not an official rating.";
+ const scoreLine=document.createElement("b");
+ scoreLine.textContent="Illustrative score: "+score.toFixed(1)+"/100";
+ result.replaceChildren(
+  scoreLine,
+  document.createElement("br"),
+  document.createTextNode("Position: "+position),
+  document.createElement("br"),
+  document.createTextNode("Equal-weight calculation from the three entered observations. This is not an official rating.")
+ );
 }
+loadRegisteredPlayers();
 </script>
 </body>
 </html>
