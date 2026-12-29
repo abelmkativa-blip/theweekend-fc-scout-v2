@@ -63,13 +63,17 @@ input:focus,select:focus{border-color:var(--purple)}
 .scorebox{display:flex;justify-content:center;align-items:center;gap:18px;padding:16px}
 .rating{font-size:20px;font-weight:900;color:#c5a7ff}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.registration-form{margin:18px 0}
+.registration-form .formgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
 .field label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}
 .field{margin-bottom:12px}
 .notice{padding:12px;border:1px solid #59447e;background:#211832;color:#d5c7ee;border-radius:9px;font-size:11px;line-height:1.6;margin:12px 0}
+.registration-message{min-height:1.5em}
+.player-id{display:block;margin-top:4px}
 .footer{color:#746b80;font-size:10px;text-align:center;padding:30px 0}
 .mobilebar{display:none}
 @media(max-width:850px){.sidebar{width:205px}.main{margin-left:205px;width:calc(100% - 205px);padding:20px}.stats{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}}
-@media(max-width:600px){.sidebar{display:none}.main{margin:0;width:100%;padding:17px 14px 85px}.topbar{margin-bottom:20px}.hero{padding:20px}.hero h1{font-size:25px}.stats{gap:9px}.card{padding:13px}.statnum{font-size:23px}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#130e20;border-top:1px solid var(--line);justify-content:space-around;padding:9px 3px;z-index:5}.mobilebar button{background:none;border:0;color:#bcb1cd;font-size:10px;display:grid;gap:4px;justify-items:center}.mobilebar button.active{color:#c5a7ff}.filters{flex-direction:column}.filters>*{max-width:none}}
+@media(max-width:600px){.sidebar{display:none}.main{margin:0;width:100%;padding:17px 14px 85px}.topbar{margin-bottom:20px}.hero{padding:20px}.hero h1{font-size:25px}.stats{gap:9px}.card{padding:13px}.statnum{font-size:23px}.mobilebar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#130e20;border-top:1px solid var(--line);justify-content:space-around;padding:9px 3px;z-index:5}.mobilebar button{background:none;border:0;color:#bcb1cd;font-size:10px;display:grid;gap:4px;justify-items:center}.mobilebar button.active{color:#c5a7ff}.filters{flex-direction:column}.filters>*{max-width:none}.registration-form .formgrid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -132,6 +136,16 @@ input:focus,select:focus{border-color:var(--purple)}
 
 <section class="page" id="players">
 <div class="eyebrow">GLOBAL PLAYER DIRECTORY</div><h1>Players</h1><p class="subtitle">Discover football talent and explore player profiles. Sample profiles are not verified identities.</p>
+<form class="card registration-form" id="playerRegistrationForm">
+<h3>Register a player</h3>
+<div class="formgrid">
+<div class="field"><label for="registrationName">Full Name <span aria-hidden="true">*</span></label><input id="registrationName" name="full_name" type="text" maxlength="120" autocomplete="name" required></div>
+<div class="field"><label for="registrationNationality">Nationality</label><input id="registrationNationality" name="nationality" type="text" maxlength="80" autocomplete="country-name"></div>
+<div class="field"><label for="registrationPosition">Position</label><select id="registrationPosition" name="position"><option value="">Select position</option><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option></select></div>
+</div>
+<button class="btn" id="registrationSubmit" type="submit">Register player</button>
+<div class="notice registration-message" id="registrationMessage" role="status" aria-live="polite"></div>
+</form>
 <div class="filters"><input id="playerSearch" placeholder="Search player or position..." oninput="filterPlayers()"><select id="positionFilter" onchange="filterPlayers()"><option value="">All positions</option><option>Goalkeeper</option><option>Defender</option><option>Midfielder</option><option>Forward</option></select></div>
 <div class="card tablewrap"><table><thead><tr><th>PLAYER</th><th>POSITION</th><th>COUNTRY</th><th>STATUS</th></tr></thead><tbody id="playerRows">
 <tr data-search="daniel kamati forward"><td class="playername">Daniel Kamati</td><td>Forward</td><td>Namibia</td><td><span class="demo">Demo</span></td></tr>
@@ -198,8 +212,8 @@ input:focus,select:focus{border-color:var(--purple)}
 
 <section class="page" id="settings">
 <div class="eyebrow">PLATFORM CONFIGURATION</div><h1>Settings</h1><p class="subtitle">V2 foundation status and future configuration.</p>
-<div class="card"><div class="rowitem">Platform <b>TheWeekend FC SCOUT V2</b></div><div class="rowitem">Official domain <b>theweekendfc.com</b></div><div class="rowitem">Hosting target <b>Cloudflare Pages</b></div><div class="rowitem">Database connection <span class="demo">Not connected</span></div><div class="rowitem">User authentication <span class="demo">Not enabled</span></div><div class="rowitem">Demo data <span class="demo">Active</span></div></div>
-<div class="notice">Security: This prototype has no real user accounts, database connection or access controls. Do not enter private player information or passwords.</div>
+<div class="card"><div class="rowitem">Platform <b>TheWeekend FC SCOUT V2</b></div><div class="rowitem">Official domain <b>theweekendfc.com</b></div><div class="rowitem">Hosting target <b>Cloudflare Pages</b></div><div class="rowitem">Database connection <span class="demo" id="databaseStatus" role="status" aria-live="polite">Not checked</span></div><div class="rowitem">User authentication <span class="demo">Not enabled</span></div><div class="rowitem">Demo data <span class="demo">Active</span></div></div>
+<div class="notice">Security: This prototype has no real user accounts or access controls. Do not enter private player information or passwords.</div>
 </section>
 
 <div class="footer">THEWEEKEND FC SCOUT · GLOBAL FOOTBALL INTELLIGENCE<br>Register your name. Play your game. Preserve your history.</div>
@@ -220,15 +234,91 @@ function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));
  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
  document.getElementById("pageTitle").textContent=titles[id]||"TheWeekend FC SCOUT";
+ if(id==="settings")checkDatabaseConnection();
  window.scrollTo(0,0);
 }
 document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.getElementById("playerRegistrationForm").addEventListener("submit",registerPlayer);
 function filterPlayers(){
  const q=document.getElementById("playerSearch").value.toLowerCase();
  const pos=document.getElementById("positionFilter").value.toLowerCase();
  document.querySelectorAll("#playerRows tr").forEach(r=>{
   r.style.display=(r.dataset.search.includes(q)&&(!pos||r.dataset.search.includes(pos)))?"":"none";
  });
+}
+async function registerPlayer(event){
+ event.preventDefault();
+ const form=event.currentTarget;
+ const message=document.getElementById("registrationMessage");
+ const submit=document.getElementById("registrationSubmit");
+ const fields=new FormData(form);
+ message.textContent="Registering player...";
+ message.className="notice registration-message";
+ submit.disabled=true;
+ try{
+  const response=await fetch("/api/players",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({
+    full_name:fields.get("full_name").trim(),
+    nationality:fields.get("nationality").trim(),
+    position:fields.get("position")
+   })
+  });
+  const result=await response.json();
+  const player=result.player;
+  if(!response.ok||result.success!==true||!player||!player.fc_scout_id){
+   message.textContent=typeof result.message==="string"?result.message:"Player registration failed. Please try again.";
+   return;
+  }
+
+  const row=document.createElement("tr");
+  const nameCell=document.createElement("td");
+  nameCell.className="playername";
+  nameCell.textContent=player.full_name;
+  const id=document.createElement("span");
+  id.className="muted player-id";
+  id.textContent="FC SCOUT ID: "+player.fc_scout_id;
+  nameCell.append(id);
+  const positionCell=document.createElement("td");
+  positionCell.textContent=player.position||"—";
+  const nationalityCell=document.createElement("td");
+  nationalityCell.textContent=player.nationality||"—";
+  const statusCell=document.createElement("td");
+  const registered=document.createElement("span");
+  registered.className="status";
+  registered.textContent="Registered";
+  statusCell.append(registered);
+  row.append(nameCell,positionCell,nationalityCell,statusCell);
+  row.dataset.search=[player.full_name,player.position].filter(Boolean).join(" ").toLowerCase();
+  document.getElementById("playerRows").prepend(row);
+  document.getElementById("playerSearch").value="";
+  document.getElementById("positionFilter").value="";
+  filterPlayers();
+  form.reset();
+  message.textContent="Player registered successfully. FC SCOUT ID: "+player.fc_scout_id;
+ }catch{
+  message.textContent="Unable to register player. Please try again.";
+ }finally{
+  submit.disabled=false;
+ }
+}
+async function checkDatabaseConnection(){
+ const status=document.getElementById("databaseStatus");
+ status.textContent="Checking...";
+ status.className="demo";
+ try{
+  const response=await fetch("/api/health");
+  const result=await response.json();
+  if(response.ok&&result.success===true&&result.database==="connected"){
+   status.textContent="Connected";
+   status.className="status";
+  }else{
+   status.textContent="Not connected";
+  }
+ }catch{
+  status.textContent="Unavailable";
+ }
 }
 function calculateRating(){
  const values=["impact","technical","contribution"].map(id=>Number(document.getElementById(id).value));
