@@ -4,15 +4,24 @@ export async function onRequestGet(context) {
       .prepare("SELECT 1 AS connected")
       .first();
 
+    if (result?.connected !== 1) {
+      return Response.json({
+        success: false,
+        message: "Database connection check did not succeed.",
+        database: "disconnected"
+      }, { status: 503 });
+    }
+
     return Response.json({
       success: true,
       message: "TheWeekend FC SCOUT database connected successfully.",
-      database: result.connected === 1 ? "connected" : "error"
+      database: "connected"
     });
   } catch (error) {
     return Response.json({
       success: false,
-      message: "Database connection failed."
+      message: "Database connection failed.",
+      database: "disconnected"
     }, { status: 500 });
   }
 }
