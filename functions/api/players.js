@@ -1,4 +1,30 @@
 
+export async function onRequestGet(context) {
+  try {
+    const result = await context.env.DB.prepare(`
+      SELECT
+        id,
+        fc_scout_id,
+        full_name,
+        nationality,
+        position
+      FROM players
+    `).all();
+
+    return Response.json({
+      success: true,
+      count: result.results.length,
+      players: result.results
+    });
+
+  } catch (error) {
+    return Response.json({
+      success: false,
+      message: "Unable to retrieve registered players."
+    }, { status: 500 });
+  }
+}
+
 export async function onRequestPost(context) {
   try {
     const body = await context.request.json();
